@@ -258,6 +258,7 @@ abstract class AbstractCommand extends Command
             }
 
             $migration->setOutput($output); // inject output
+            $migration->setInput($input);
 
             $versions[$version] = $migration;
         }

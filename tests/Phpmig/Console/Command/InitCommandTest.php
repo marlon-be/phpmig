@@ -90,7 +90,12 @@ class InitCommandTest extends TestCase
     private function createConsoleApp()
     {
         $app = new Application();
-        $app->add(new InitCommand());
+        $command = new InitCommand();
+        if (method_exists($app, 'addCommand')) {
+            $app->addCommand($command);
+        } else {
+            $app->add($command);
+        }
 
         return $app;
     }

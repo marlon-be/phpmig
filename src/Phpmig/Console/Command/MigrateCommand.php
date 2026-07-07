@@ -6,7 +6,7 @@
 namespace Phpmig\Console\Command;
 
 use Symfony\Component\Console\Input\InputInterface,
-    Symfony\Component\Console\Input\InputArgument,
+    Symfony\Component\Console\Input\InputOption,
     Symfony\Component\Console\Output\OutputInterface;
 
 /**
@@ -33,7 +33,7 @@ class MigrateCommand extends AbstractCommand
         parent::configure();
 
         $this->setName('migrate')
-             ->addOption('--target', '-t', InputArgument::OPTIONAL, 'The version number to migrate to')
+             ->addOption('--target', '-t', InputOption::VALUE_OPTIONAL, 'The version number to migrate to')
              ->setDescription('Run all migrations')
              ->setHelp(<<<EOT
 The <info>migrate</info> command runs all available migrations, optionally up to a specific version
@@ -48,7 +48,7 @@ EOT
     /**
      * {@inheritdoc}
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->bootstrap($input, $output);
 
