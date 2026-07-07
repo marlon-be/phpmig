@@ -31,7 +31,7 @@ class PhpmigApplication extends Application
     {
         parent::__construct('phpmig', $version);
 
-        $this->addCommands(array(
+        foreach (array(
             new Command\InitCommand(),
             new Command\StatusCommand(),
             new Command\CheckCommand(),
@@ -41,7 +41,12 @@ class PhpmigApplication extends Application
             new Command\MigrateCommand(),
             new Command\RollbackCommand(),
             new Command\RedoCommand()
-        ));
+        ) as $command) {
+            if (method_exists($this, 'addCommand')) {
+                $this->addCommand($command);
+            } else {
+                $this->add($command);
+            }
+        }
     }
 }
-

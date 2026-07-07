@@ -5,8 +5,11 @@
  */
 namespace Phpmig\Migration;
 
+use Symfony\Component\Console\Helper\QuestionHelper;
+use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Helper\DialogHelper;
+use Symfony\Component\Console\Question\ConfirmationQuestion;
+use Symfony\Component\Console\Question\Question;
 
 /**
  * This file is part of phpmig
@@ -42,9 +45,14 @@ class Migration
     protected $output = null;
 
     /**
-     * @var DialogHelper
+     * @var InputInterface
      */
-    protected $dialogHelper = null;
+    protected $input = null;
+
+    /**
+     * @var QuestionHelper
+     */
+    protected $questionHelper = null;
 
     /**
      * Constructor
@@ -163,6 +171,28 @@ class Migration
     }
 
     /**
+     * Get Input
+     *
+     * @return InputInterface
+     */
+    public function getInput()
+    {
+        return $this->input;
+    }
+
+    /**
+     * Set Input
+     *
+     * @param InputInterface $input
+     * @return Migration
+     */
+    public function setInput(InputInterface $input)
+    {
+        $this->input = $input;
+        return $this;
+    }
+
+    /**
      * Ask for input
      *
      * @param string $question
@@ -171,7 +201,11 @@ class Migration
      */
     public function ask($question, $default = null)
     {
-        return $this->getDialogHelper()->ask($this->getOutput(), $question, $default);
+        return $this->getQuestionHelper()->ask(
+            $this->getInput(),
+            $this->getOutput(),
+            new Question($question, $default)
+        );
     }
 
     /**
@@ -183,7 +217,11 @@ class Migration
      */
     public function confirm($question, $default = true)
     {
-        return $this->getDialogHelper()->askConfirmation($this->getOutput(), $question, $default);
+        return $this->getQuestionHelper()->ask(
+            $this->getInput(),
+            $this->getOutput(),
+            new ConfirmationQuestion($question, $default)
+        );
     }
 
     /**
@@ -199,31 +237,30 @@ class Migration
     }
 
     /**
-     * Get Dialog Helper
+     * Get Question Helper
      *
-     * @return DialogHelper
+     * @return QuestionHelper
      */
-    public function getDialogHelper()
+    public function getQuestionHelper()
     {
-        if ($this->dialogHelper) {
-            return $this->dialogHelper;
+        if ($this->questionHelper) {
+            return $this->questionHelper;
         }
 
-        return $this->dialogHelper = new DialogHelper();
+        return $this->questionHelper = new QuestionHelper();
     }
 
     /**
-     * Set Dialog Helper
+     * Set Question Helper
      *
-     * @param DialogHelper $dialogHelper
+     * @param QuestionHelper $questionHelper
      * @return Migration
      */
-    public function setDialogHelper(DialogHelper $dialogHelper)
+    public function setQuestionHelper(QuestionHelper $questionHelper)
     {
-        $this->dialogHelper = $dialogHelper;
+        $this->questionHelper = $questionHelper;
         return $this;
     }
 }
-
 
 

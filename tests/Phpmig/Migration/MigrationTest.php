@@ -4,8 +4,11 @@ namespace Phpmig\Migration;
 
 use Mockery as m;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\Console\Helper\DialogHelper;
+use Symfony\Component\Console\Helper\QuestionHelper;
+use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Question\ConfirmationQuestion;
+use Symfony\Component\Console\Question\Question;
 
 class MigrationTest extends TestCase
 {
@@ -15,9 +18,14 @@ class MigrationTest extends TestCase
     private $migrationOutput;
 
     /**
-     * @var DialogHelper|m\MockInterface
+     * @var InputInterface|m\MockInterface
      */
-    private $migrationDialogHelper;
+    private $migrationInput;
+
+    /**
+     * @var QuestionHelper|m\MockInterface
+     */
+    private $migrationQuestionHelper;
 
     /**
      * @var Migration
@@ -27,11 +35,13 @@ class MigrationTest extends TestCase
     public function setUp(): void
     {
         $this->migrationOutput = m::mock('Symfony\Component\Console\Output\OutputInterface')->shouldIgnoreMissing();
-        $this->migrationDialogHelper = m::mock('Symfony\Component\Console\Helper\DialogHelper')->shouldIgnoreMissing();
+        $this->migrationInput = m::mock('Symfony\Component\Console\Input\InputInterface')->shouldIgnoreMissing();
+        $this->migrationQuestionHelper = m::mock('Symfony\Component\Console\Helper\QuestionHelper')->shouldIgnoreMissing();
 
         $this->migration = new Migration(1);
         $this->migration->setOutput($this->migrationOutput);
-        $this->migration->setDialogHelper($this->migrationDialogHelper);
+        $this->migration->setInput($this->migrationInput);
+        $this->migration->setQuestionHelper($this->migrationQuestionHelper);
     }
 
     /**
@@ -39,9 +49,21 @@ class MigrationTest extends TestCase
      */
     public function shouldAskForInput()
     {
-        $this->migrationDialogHelper->shouldReceive('ask')
-            ->with($this->migrationOutput, $question = 'Wat?', $default = 'huh?')
-            ->andReturn($ans = 'dave')
+        $question = 'Wat?';
+        $default = 'huh?';
+        $ans = 'dave';
+
+        $this->migrationQuestionHelper->shouldReceive('ask')
+            ->with(
+                $this->migrationInput,
+                $this->migrationOutput,
+                m::on(function ($q) use ($question, $default) {
+                    return $q instanceof Question
+                        && $q->getQuestion() === $question
+                        && $q->getDefault() === $default;
+                })
+            )
+            ->andReturn($ans)
             ->once();
 
         $this->assertEquals($ans, $this->migration->ask($question, $default));
@@ -52,9 +74,21 @@ class MigrationTest extends TestCase
      */
     public function shouldAskForConfirmation()
     {
-        $this->migrationDialogHelper->shouldReceive('askConfirmation')
-            ->with($this->migrationOutput, $question = 'Wat?', $default = true)
-            ->andReturn($ans = 'dave')
+        $question = 'Wat?';
+        $default = true;
+        $ans = 'dave';
+
+        $this->migrationQuestionHelper->shouldReceive('ask')
+            ->with(
+                $this->migrationInput,
+                $this->migrationOutput,
+                m::on(function ($q) use ($question, $default) {
+                    return $q instanceof ConfirmationQuestion
+                        && $q->getQuestion() === $question
+                        && $q->getDefault() === $default;
+                })
+            )
+            ->andReturn($ans)
             ->once();
 
         $this->assertEquals($ans, $this->migration->confirm($question, $default));

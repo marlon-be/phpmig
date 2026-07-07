@@ -141,7 +141,7 @@ class PhpmigApplicationTest extends TestCase
     /**
      * @return array
      */
-    public function getMigrationsExceptionProvider()
+    public static function getMigrationsExceptionProvider()
     {
         return array(
             // Duplicate version

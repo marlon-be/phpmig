@@ -15,13 +15,13 @@
         "email": "david@panmedia.co.nz"
     }],
     "require": {
-        "php": ">=7.1",
-        "symfony/console": "^5.0||^6.0",
-        "symfony/config": "^5.0||^6.0"
+        "php": ">=8.1",
+        "symfony/console": "^6.4||^7.0",
+        "symfony/config": "^6.4||^7.0"
     },
     "require-dev": {
-        "phpunit/phpunit": "^9.2",
-        "mockery/mockery": "*@dev"
+        "phpunit/phpunit": "^11.0",
+        "mockery/mockery": "^1.6"
     },
     "suggest": {
         "pimple/pimple": "Pimple allows to bootstrap phpmig really easily.",
@@ -35,7 +35,7 @@
     "bin": ["bin/phpmig"],
     "extra": {
         "branch-alias": {
-            "dev-master": "1.7.x-dev"
+            "dev-master": "1.8.x-dev"
         }
     }
 }
